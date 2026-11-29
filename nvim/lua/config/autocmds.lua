@@ -99,6 +99,18 @@ autocmd("BufWritePre", {
   end,
 })
 
+-- open PDFs (e.g. picked in yazi) in Preview instead of loading the binary
+autocmd("BufReadCmd", {
+  group = augroup("pdf_preview"),
+  pattern = "*.pdf",
+  callback = function(ev)
+    vim.system({ "open", "-a", "Preview", vim.fn.fnamemodify(ev.match, ":p") })
+    vim.schedule(function()
+      pcall(vim.api.nvim_buf_delete, ev.buf, { force = true })
+    end)
+  end,
+})
+
 vim.api.nvim_create_user_command("CopyRelPath", function()
   local filepath = vim.fn.expand("%:p")
   local cwd = vim.fn.getcwd()

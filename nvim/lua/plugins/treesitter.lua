@@ -45,7 +45,8 @@ vim.api.nvim_create_autocmd("FileType", {
       return
     end
     pcall(vim.treesitter.start, ev.buf)
-    if has_query(lang, "indents") then
+    -- treesitter over-indents after top-level OCaml lets; keep the built-in indenter
+    if lang ~= "ocaml" and has_query(lang, "indents") then
       vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
     end
     if has_query(lang, "folds") then
