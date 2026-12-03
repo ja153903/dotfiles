@@ -127,6 +127,10 @@ local servers = {
   rust_analyzer = {
     settings = { ["rust-analyzer"] = { check = { command = "clippy" }, cargo = { allFeatures = true } } },
   },
+  -- Homebrew's, not Apple's /usr/bin/clangd (lags on C++23/26); mirrors zed/settings.json
+  clangd = {
+    cmd = { "/opt/homebrew/opt/llvm/bin/clangd", "--background-index", "--clang-tidy", "--header-insertion=iwyu" },
+  },
   tsc = {},
   taplo = {},
   marksman = {},

@@ -1,5 +1,5 @@
 -- Start Agent…: choose a provider, a project, optionally a fresh git worktree, and a first prompt,
--- then open the agent in a new tab. Every answer can also come from the action's args.
+-- then open the agent in a new tab (or a split, or a floating pane). Every answer can also come from the action's args.
 
 local fn = require("ui.fn")
 local prompt = require("ui.prompt")
@@ -97,20 +97,35 @@ local function ask_prompt(provider)
   }
 end
 
-local function open_agent(provider, dir, first_prompt)
-  local _, err = rex.session.new_window{
-    window_label = provider.title .. " · " .. basename(dir),
-    layout = rex.layout.block{
-      flavor = shell,
-      options = { cwd = dir, command = command_for(provider, first_prompt) },
-    },
+-- Where a new agent opens: its own tab, a split beside the focused pane, or a floating pane.
+local placements = {
+  tab = function(_, label, layout)
+    return rex.session.new_window{ window_label = label, layout = layout }
+  end,
+  split = function(ctx, _, layout)
+    return rex.session.new_split{
+      anchor_id = ctx.block_id, direction = "horizontal", side = "after", focus = true, layout = layout,
+    }
+  end,
+  float = function(_, _, layout)
+    return rex.session.new_layer{ bounds = { 0.1, 0.1, 0.8, 0.8 }, focus = true, layout = layout }
+  end,
+}
+
+local function open_agent(ctx, place, provider, dir, first_prompt)
+  local label = provider.title .. " · " .. basename(dir)
+  local layout = rex.layout.block{
+    flavor = shell,
+    label = label,
+    options = { cwd = dir, command = command_for(provider, first_prompt) },
   }
+  local _, err = placements[place](ctx, label, layout)
   if err ~= nil then error(err, 0) end
 end
 
 M.args = { provider = "string?", dir = "string?", branch = "string?", prompt = "string?" }
 
-function M.run(ctx, args)
+local function run(ctx, args, place)
   local provider = provider_by_id[args.provider or ask_provider() or ""]
   if provider == nil then return end
 
@@ -130,7 +145,11 @@ function M.run(ctx, args)
   local first_prompt = args.prompt or ask_prompt(provider)
   if first_prompt == nil then return end
 
-  open_agent(provider, dir, first_prompt)
+  open_agent(ctx, place, provider, dir, first_prompt)
 end
+
+function M.run(ctx, args) run(ctx, args, "tab") end
+function M.run_split(ctx, args) run(ctx, args, "split") end
+function M.run_float(ctx, args) run(ctx, args, "float") end
 
 return M

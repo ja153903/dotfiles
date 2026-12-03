@@ -35,6 +35,8 @@ require("ui.agents")
 rex.bind("cmd+s>a", "agents")          -- go to agent
 rex.bind("cmd+s>b", "agents_next")     -- next agent needing you
 rex.bind("cmd+s>c", "agent_new")       -- start agent
+rex.bind("cmd+s>v", "agent_new_split") -- start agent in split
+rex.bind("cmd+s>f", "agent_new_float") -- start agent in floating pane
 rex.bind("cmd+s>r", "agents_review")   -- review changes
 rex.bind("cmd+s>x", "agents_close")    -- close agents
 rex.bind("cmd+s>m", "agents_send")     -- send message

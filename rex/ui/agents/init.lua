@@ -46,3 +46,5 @@ action("agents_send", "Send to Agents…", function()
 end)
 
 action("agent_new", "Start Agent…", spawn.run, spawn.args)
+action("agent_new_split", "Start Agent in Split…", spawn.run_split, spawn.args)
+action("agent_new_float", "Start Agent in Floating Pane…", spawn.run_float, spawn.args)
