@@ -11,6 +11,33 @@ local providers = { ["claude-code"] = "Claude", codex = "Codex" } -- unknown app
 
 function M.provider_name(app) return providers[app] or app or "?" end
 
+-- An ISO 8601 time, such as 2026-12-05T09:50:33.73-05:00, as seconds since the epoch.
+local function epoch(iso)
+  local y, mo, d, h, mi, s, sign, oh, om = (iso or ""):match(
+    "^(%d+)-(%d+)-(%d+)T(%d+):(%d+):(%d+)[%.%d]*([Z+-]?)(%d*):?(%d*)")
+  if y == nil then return nil end
+  local offset = (sign == "" or sign == "Z") and 0 or (tonumber(oh) * 3600 + tonumber(om) * 60) * (sign == "-" and -1 or 1)
+  -- os.time reads the fields as local time; shift by the local offset, then by the record's.
+  local now = os.time()
+  local local_offset = os.difftime(now, os.time(os.date("!*t", now)))
+  return os.time{ year = y, month = mo, day = d, hour = h, min = mi, sec = s } + local_offset - offset
+end
+
+function M.age(iso)
+  local t = epoch(iso)
+  if t == nil then return "" end
+  local secs = math.max(0, os.time() - t)
+  if secs < 60 then return secs .. "s" end
+  if secs < 3600 then return math.floor(secs / 60) .. "m" end
+  if secs < 86400 then return math.floor(secs / 3600) .. "h" end
+  return math.floor(secs / 86400) .. "d"
+end
+
+-- "3 running · 1 need you"
+function M.summary(agents)
+  return string.format("%d running · %d need you", #agents, #fn.filter(agents, M.needs_you))
+end
+
 function M.needs_you(agent)
   return agent.state == "blocked" or agent.state == "error" or agent.state == "done"
 end
@@ -34,7 +61,7 @@ function M.to_item(agent)
     id = agent.block_id,
     title = agent.title ~= "" and agent.title or agent.app or agent.label,
     subtitle = table.concat({ M.provider_name(agent.app), agent.session_label, agent.msg }, " · "),
-    detail = agent.state,
+    detail = agent.state .. " · " .. M.age(agent.updated_at),
     icon = "terminal",
   }
 end

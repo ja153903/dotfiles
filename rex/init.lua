@@ -32,7 +32,6 @@ rex.bind("cmd+p>l", "pane.focus.right")
 
 -- UI
 require("ui.agents")
-rex.bind("cmd+s>a", "agents")          -- go to agent
 rex.bind("cmd+s>b", "agents_next")     -- next agent needing you
 rex.bind("cmd+s>c", "agent_new")       -- start agent
 rex.bind("cmd+s>v", "agent_new_split") -- start agent in split
@@ -41,6 +40,7 @@ rex.bind("cmd+s>r", "agents_review")   -- review changes
 rex.bind("cmd+s>x", "agents_close")    -- close agents
 rex.bind("cmd+s>m", "agents_send")     -- send message
 rex.bind("cmd+s>d", "agents_board")    -- toggle floating board of every agent
+rex.bind("cmd+s>shift+d", "agents_board_restart") -- restart the board after changing it
 
 require("ui.editor")
 rex.bind("cmd+e>t", "editor")        -- nvim in new tab

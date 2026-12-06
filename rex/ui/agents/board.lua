@@ -24,28 +24,6 @@ do
   rows, cols = tonumber(r) or rows, tonumber(c) or cols
 end
 
--- An ISO 8601 time, such as 2026-12-05T09:50:33.73-05:00, as seconds since the epoch.
-local function epoch(iso)
-  local y, mo, d, h, mi, s, sign, oh, om = (iso or ""):match(
-    "^(%d+)-(%d+)-(%d+)T(%d+):(%d+):(%d+)[%.%d]*([Z+-]?)(%d*):?(%d*)")
-  if y == nil then return nil end
-  local offset = (sign == "" or sign == "Z") and 0 or (tonumber(oh) * 3600 + tonumber(om) * 60) * (sign == "-" and -1 or 1)
-  -- os.time reads the fields as local time; shift by the local offset, then by the record's.
-  local now = os.time()
-  local local_offset = os.difftime(now, os.time(os.date("!*t", now)))
-  return os.time{ year = y, month = mo, day = d, hour = h, min = mi, sec = s } + local_offset - offset
-end
-
-local function age(iso)
-  local t = epoch(iso)
-  if t == nil then return "" end
-  local secs = math.max(0, os.time() - t)
-  if secs < 60 then return secs .. "s" end
-  if secs < 3600 then return math.floor(secs / 60) .. "m" end
-  if secs < 86400 then return math.floor(secs / 3600) .. "h" end
-  return math.floor(secs / 86400) .. "d"
-end
-
 -- Cut or pad text to exactly width columns, counting UTF-8 characters rather than bytes.
 local function fit(text, width)
   local out, n = {}, 0
@@ -73,9 +51,8 @@ end
 
 local function render()
   local out = { "\27[H\27[2J" }
-  local waiting = #fn.filter(agents, model.needs_you)
-  out[#out + 1] = string.format("\27[1m Agents\27[0m  %d running · \27[33m%d need you\27[0m  \27[90m%s\27[0m\r\n\r\n",
-    #agents, waiting, os.date("%H:%M:%S"))
+  out[#out + 1] = string.format("\27[1m Agents\27[0m  %s  \27[90m%s\27[0m\r\n\r\n",
+    model.summary(agents), os.date("%H:%M:%S"))
 
   if #agents == 0 then
     out[#out + 1] = " \27[90mNo agents. cmd+s c starts one.\27[0m\r\n"
@@ -88,7 +65,7 @@ local function render()
     if i > rows - 5 then break end
     local line = string.format(" %s \27[%sm● %s\27[0m %s %s %s \27[90m%s %s\27[0m",
       i == current and "\27[1m▸" or " ",
-      color[agent.state] or "0", fit(agent.state, 8), fit(age(agent.updated_at), 4),
+      color[agent.state] or "0", fit(agent.state, 8), fit(model.age(agent.updated_at), 4),
       fit(model.provider_name(agent.app), 7),
       fit(model.to_item(agent).title, title_w),
       fit(agent.session_label, 16), fit(agent.msg, msg_w))
