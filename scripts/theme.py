@@ -13,14 +13,14 @@ import tempfile
 
 THEMES = {
     "light": {
-        "ghostty": "melange-light",
+        "ghostty": "vscode-light",
         "herdr": "terminal",
-        "rex": "melange-light",
+        "rex": "vscode-light",
     },
     "dark": {
-        "ghostty": "melange",
-        "herdr": "terminal",  # no built-in melange; inherits Ghostty's palette
-        "rex": "melange",
+        "ghostty": "vscode-dark",
+        "herdr": "terminal",  # no built-in vscode; inherits Ghostty's palette
+        "rex": "vscode-dark",
     },
 }
 
