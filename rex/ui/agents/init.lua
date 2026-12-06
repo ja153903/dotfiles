@@ -4,6 +4,7 @@ local fn = require("ui.fn")
 local prompt = require("ui.prompt")
 local model = require("ui.agents.model")
 local ops = require("ui.agents.ops")
+local panel = require("ui.agents.panel")
 local spawn = require("ui.agents.spawn")
 
 local function action(name, title, run, args)
@@ -44,6 +45,8 @@ action("agents_send", "Send to Agents…", function()
   if not prompt.confirm(question, "Send") then return end
   fn.each(picked, function(agent) ops.send(agent, text) end)
 end)
+
+action("agents_board", "Toggle Agent Board", panel.toggle)
 
 action("agent_new", "Start Agent…", spawn.run, spawn.args)
 action("agent_new_split", "Start Agent in Split…", spawn.run_split, spawn.args)

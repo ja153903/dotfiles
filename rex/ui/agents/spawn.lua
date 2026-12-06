@@ -2,6 +2,7 @@
 -- then open the agent in a new tab (or a split, or a floating pane). Every answer can also come from the action's args.
 
 local fn = require("ui.fn")
+local place = require("ui.place")
 local prompt = require("ui.prompt")
 
 local M = {}
@@ -97,35 +98,20 @@ local function ask_prompt(provider)
   }
 end
 
--- Where a new agent opens: its own tab, a split beside the focused pane, or a floating pane.
-local placements = {
-  tab = function(_, label, layout)
-    return rex.session.new_window{ window_label = label, layout = layout }
-  end,
-  split = function(ctx, _, layout)
-    return rex.session.new_split{
-      anchor_id = ctx.block_id, direction = "horizontal", side = "after", focus = true, layout = layout,
-    }
-  end,
-  float = function(_, _, layout)
-    return rex.session.new_layer{ bounds = { 0.1, 0.1, 0.8, 0.8 }, focus = true, layout = layout }
-  end,
-}
-
-local function open_agent(ctx, place, provider, dir, first_prompt)
+local function open_agent(ctx, where, provider, dir, first_prompt)
   local label = provider.title .. " · " .. basename(dir)
   local layout = rex.layout.block{
     flavor = shell,
     label = label,
     options = { cwd = dir, command = command_for(provider, first_prompt) },
   }
-  local _, err = placements[place](ctx, label, layout)
+  local _, err = place[where](ctx, label, layout)
   if err ~= nil then error(err, 0) end
 end
 
 M.args = { provider = "string?", dir = "string?", branch = "string?", prompt = "string?" }
 
-local function run(ctx, args, place)
+local function run(ctx, args, where)
   local provider = provider_by_id[args.provider or ask_provider() or ""]
   if provider == nil then return end
 
@@ -145,7 +131,7 @@ local function run(ctx, args, place)
   local first_prompt = args.prompt or ask_prompt(provider)
   if first_prompt == nil then return end
 
-  open_agent(ctx, place, provider, dir, first_prompt)
+  open_agent(ctx, where, provider, dir, first_prompt)
 end
 
 function M.run(ctx, args) run(ctx, args, "tab") end

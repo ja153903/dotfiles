@@ -40,3 +40,9 @@ rex.bind("cmd+s>f", "agent_new_float") -- start agent in floating pane
 rex.bind("cmd+s>r", "agents_review")   -- review changes
 rex.bind("cmd+s>x", "agents_close")    -- close agents
 rex.bind("cmd+s>m", "agents_send")     -- send message
+rex.bind("cmd+s>d", "agents_board")    -- toggle floating board of every agent
+
+require("ui.editor")
+rex.bind("cmd+e>t", "editor")        -- nvim in new tab
+rex.bind("cmd+e>v", "editor_split")  -- nvim in split
+rex.bind("cmd+e>f", "editor_float")  -- nvim in floating pane

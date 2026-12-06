@@ -50,6 +50,7 @@ local function to_agent(session, block, record, title)
     app = record.effective_app,
     state = record.state,
     msg = record.msg,
+    updated_at = record.updated_at,
   }
 end
 
